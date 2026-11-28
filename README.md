@@ -80,7 +80,7 @@ actions:
 ## Requirements
 
 - Home Assistant 2024.6 or newer.
-- Crema 1.5.0 or newer, so the token can be created from **Settings → Home Assistant** (1.4.0 works if you mint it from the command line).
+- Crema 1.4.1 or newer, so the token can be created from **Settings → Home Assistant** (1.4.0 works if you mint it from the command line).
 - Both on the same network, or Crema reachable over HTTPS from Home Assistant.
 
 ## Licence

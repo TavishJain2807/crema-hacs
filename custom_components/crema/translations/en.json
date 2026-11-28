@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect to Crema",
-        "description": "Point this at your Crema server and paste its read-only token. On the Crema host, run `python3 app.py --issue-read-token <user id>`.",
+        "description": "Point this at your Crema server and paste its read-only token. Create one in Crema under Settings, then Home Assistant.",
         "data": {
           "url": "URL",
           "token": "Read token"

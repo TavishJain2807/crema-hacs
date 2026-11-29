@@ -4,8 +4,9 @@ Turns a self-hosted [Crema](https://github.com/TavishJain2807/crema) coffee
 journal into sensors: how many shots you have pulled, this week and today, your
 averages, what is in the cellar, and when you last made coffee.
 
-It polls `GET /api/stats` every five minutes with a **read-only token**. It
-never writes anything and it does not need the internet.
+It polls `GET /api/stats` every 30 seconds with a **read-only token**, so a
+shot logged in Crema shows up in Home Assistant almost straight away. It never
+writes anything and it does not need the internet.
 
 ## Install
 
@@ -26,6 +27,16 @@ Or copy `custom_components/crema` into your `config/custom_components/` by hand.
 
 The token is stored hashed on the Crema side, scoped to the account that made
 it, and can be revoked or replaced at any time from the same settings card.
+
+## Update interval
+
+The default is 30 seconds. To change it: **Settings → Devices & services →
+Crema → Configure**, then set the interval in seconds (10 to 3600). The entry
+reloads as soon as you save, and the first poll happens immediately.
+
+A poll is a single small JSON request that takes a few milliseconds, so the
+default is cheap. Raise it if you want to be gentle on a small server, or lower
+it to 10 seconds if you want the dashboard to feel live.
 
 ## Sensors
 

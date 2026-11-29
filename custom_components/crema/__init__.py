@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from datetime import timedelta
 from typing import Any
 
 import aiohttp
@@ -13,13 +14,21 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .const import CONF_TOKEN, DEFAULT_SCAN_INTERVAL, DOMAIN
+from .const import CONF_SCAN_INTERVAL, CONF_TOKEN, DEFAULT_SCAN_INTERVAL, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [Platform.SENSOR]
 
 type CremaConfigEntry = ConfigEntry[CremaCoordinator]
+
+
+def scan_interval(entry: ConfigEntry) -> timedelta:
+    """How often to poll, from the options if the user set one."""
+    seconds = entry.options.get(
+        CONF_SCAN_INTERVAL, int(DEFAULT_SCAN_INTERVAL.total_seconds())
+    )
+    return timedelta(seconds=int(seconds))
 
 
 class CremaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
@@ -34,7 +43,7 @@ class CremaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             _LOGGER,
             name=DOMAIN,
             config_entry=entry,
-            update_interval=DEFAULT_SCAN_INTERVAL,
+            update_interval=scan_interval(entry),
         )
         self._url = entry.data[CONF_URL].rstrip("/")
         self._token = entry.data[CONF_TOKEN]
@@ -58,12 +67,18 @@ class CremaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             raise UpdateFailed(f"Error talking to Crema: {err}") from err
 
 
+async def _async_reload_entry(hass: HomeAssistant, entry: CremaConfigEntry) -> None:
+    """Pick up a new interval as soon as the options are saved."""
+    await hass.config_entries.async_reload(entry.entry_id)
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: CremaConfigEntry) -> bool:
     """Set up Crema from a config entry."""
     coordinator = CremaCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
 
     entry.runtime_data = coordinator
+    entry.async_on_unload(entry.add_update_listener(_async_reload_entry))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 

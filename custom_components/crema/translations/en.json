@@ -19,5 +19,16 @@
     "abort": {
       "already_configured": "This Crema server is already set up."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Crema options",
+        "description": "How often Home Assistant asks Crema for new numbers.",
+        "data": {
+          "scan_interval": "Update interval (seconds)"
+        }
+      }
+    }
   }
 }
